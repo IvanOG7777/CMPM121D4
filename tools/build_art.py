@@ -9,7 +9,7 @@ deno task art:lts  uses Blender 4.5 LTS, for Intel Macs, which Blender 5 dropped
 deno task blender  opens art/dragon_kit.blend in the Blender app, to look around
 
 Every piece fills one 1x1 grid cell and is made by a builder function listed in
-PIECES (the dragon) or TILES (the ground). The starter's builders all use voxels(),
+PIECES (the mechanical worm) or TILES (the ground). The builders use boxes or voxels(),
 but a builder can make any geometry: swap one out and the game picks it up by name.
 
 Conventions the game relies on (Blender coordinates, Z up):
@@ -89,13 +89,13 @@ def srgb(hex_code):
 def make_materials():
     """One material per voxel character. Runs after reset_scene(), which would erase them."""
     PALETTE.update({
-        "#": pbr_material("Scales", "#2f9e5b", metallic=0.2, roughness=0.45),
-        "*": pbr_material("Gold", "#f2bf3a", metallic=1.0, roughness=0.3),
-        "e": pbr_material("Eye", "#ffb22e", emission="#ffa21a", strength=4.0),
+        "#": pbr_material("Steel", "#6C7D8C", metallic=0.8, roughness=0.45),
+        "*": pbr_material("Armor", "#b5b8bc", metallic=0.75, roughness=0.3),
+        "e": pbr_material("Eye", "#ff1a1a", emission="#ff4a08", strength=3.0),
         "o": pbr_material("Ember", "#ff6a1a", emission="#ff4a08", strength=3.0),
-        "s": pbr_material("Stone", "#9e9883", roughness=0.85),
-        "t": pbr_material("Moss", "#6f8558", roughness=0.9),
-        "w": pbr_material("Brick", "#6b4d3d", roughness=0.9),
+        "s": pbr_material("Floor Panel", "#604728", metallic=0.5, roughness=0.7),
+        "t": pbr_material("Panel Seam", "#35392F", metallic=0.5, roughness=0.7),
+        "w": pbr_material("Wall Block", "#46515e", metallic=0.65, roughness=0.6),
     })
 
 
@@ -123,55 +123,41 @@ def voxels(bm, layers, below_ground=0):
                     face.material_index = PALETTE[char]
 
 
+def box(bm, size, center, material):
+    """A metal block; dimensions and center are in cell units."""
+    transform = Matrix.Translation(center) @ Matrix.Diagonal((*size, 1.0))
+    cube = bmesh.ops.create_cube(bm, size=1, matrix=transform)
+    for face in {f for v in cube["verts"] for f in v.link_faces}:
+        face.material_index = PALETTE[material]
+
+
 def build_head(bm):
-    voxels(bm, ["""
-        .##.
-        ####
-        ####
-        .##.
-        """, """
-        ....
-        e##e
-        .##.
-        .##.
-        """, """
-        ....
-        ....
-        *..*
-        ....
-        """])
+    box(bm, (0.5, 0.25, 0.5), (0, -0.375, 0.25), "#")
+    box(bm, (0.75, 0.5, 0.5), (0, 0, 0.25), "#")
+    box(bm, (0.75, 0.25, 0.0625), (0, -0.125, 0.53125), "*")
+
+    box(bm, (0.375, 0.125, 0.375), (0, 0.3125, 0.25), "*")
+    box(bm, (0.1875, 0.125, 0.1875), (0, 0.4375, 0.25), "#")
+    for x in (-0.25, 0.25):
+        box(bm, (0.125, 0.125, 0.0625), (x, 0.125, 0.53125), "e")
 
 
 def build_straight(bm):
-    voxels(bm, ["""
-        .##.
-        .##.
-        .##.
-        .##.
-        """, """
-        ....
-        .*..
-        ....
-        .*..
-        """])
+    box(bm, (0.5, 1, 0.5), (0, 0, 0.25), "#")
+    box(bm, (0.625, 0.25, 0.0625), (0, 0, 0.53125), "*")
 
 
 def build_turn(bm):
-    voxels(bm, ["""
-        ....
-        .###
-        .###
-        .##.
-        """])
+    box(bm, (0.5, 0.75, 0.5), (0, -0.125, 0.25), "#")
+    box(bm, (0.25, 0.5, 0.5), (0.375, 0, 0.25), "#")
+    box(bm, (0.625, 0.25, 0.0625), (0, 0, 0.53125), "*")
 
 
 def build_tail(bm):
-    voxels(bm, ["""
-        .##.
-        .##.
-        ..#.
-        ..o.
-        """])
+    box(bm, (0.5, 0.5, 0.5), (0, 0.25, 0.25), "#")
+    box(bm, (0.5, 0.25, 0.0625), (0, 0.25, 0.53125), "*")
+    box(bm, (0.375, 0.25, 0.375), (0, -0.125, 0.1875), "*")
+    box(bm, (0.1875, 0.25, 0.1875), (0, -0.375, 0.09375), "#")
 
 def build_food(bm):
     voxels(bm, ["""
@@ -188,10 +174,10 @@ def build_food(bm):
 
 def build_floor(bm):
     voxels(bm, ["""
-        ssst
-        stss
-        ssss
-        tsss
+        tttt
+        tsst
+        tsst
+        tttt
         """], below_ground=1)
 
 
@@ -201,7 +187,17 @@ def build_wall(bm):
         wwww
         wwww
         wwww
-        """] * 3)
+        """, """
+        w**w
+        *ww*
+        *ww*
+        w**w
+        """, """
+        wwww
+        wwww
+        wwww
+        wwww
+        """])
 
 
 PIECES = {  # the dragon kit; the game finds each mesh by these names
