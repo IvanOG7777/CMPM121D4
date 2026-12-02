@@ -158,6 +158,42 @@ func test_missing_level() -> void:
 	assert_true(not replay.playback_tick())
 
 
+# Captured with the normal recorder: eight turns, one item pickup, then a wall crash.
+# Expected values were observed in the original run, not calculated by this test.
+func test_golden_replay() -> void:
+	var result = Replay.parse(FileAccess.get_file_as_string("res://tests/golden.replay"))
+	assert_eq(result.error, "")
+	assert_true(result.replay != null)
+	if result.replay == null:
+		return
+	var replay = result.replay
+	var error: String = replay.start_playback()
+	assert_eq(error, "")
+	if not error.is_empty():
+		return
+	for tick in 22:
+		assert_true(replay.playback_tick())
+	assert_true(not replay.playback_tick())
+	assert_eq(replay.duration_ticks, 22)
+	assert_eq(replay.tick_index, 22)
+	assert_eq(replay.session.score, 1)
+	assert_eq(
+		replay.session.dragon.body,
+		[
+			Vector2i(1, 6),
+			Vector2i(2, 6),
+			Vector2i(3, 6),
+			Vector2i(4, 6),
+			Vector2i(5, 6),
+		]
+	)
+	assert_eq(replay.session.dragon.heading, Vector2i.LEFT)
+	assert_eq(replay.session.food, Vector2i(1, 5))
+	assert_true(replay.session.started)
+	assert_true(replay.session.game_over)
+	assert_true(not replay.session.won)
+
+
 # Compare all gameplay state relevant to reproducing a run.
 func _assert_same_state(actual: Session, expected: Session) -> void:
 	assert_eq(actual.score, expected.score)

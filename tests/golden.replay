@@ -1,0 +1,40 @@
+{
+	"commands": [
+		{
+			"direction": "up",
+			"tick": 0
+		},
+		{
+			"direction": "right",
+			"tick": 2
+		},
+		{
+			"direction": "up",
+			"tick": 4
+		},
+		{
+			"direction": "left",
+			"tick": 6
+		},
+		{
+			"direction": "down",
+			"tick": 8
+		},
+		{
+			"direction": "right",
+			"tick": 10
+		},
+		{
+			"direction": "down",
+			"tick": 12
+		},
+		{
+			"direction": "left",
+			"tick": 14
+		}
+	],
+	"duration_ticks": 22,
+	"level": "res://levels/level3.txt",
+	"seed": 121,
+	"version": 1
+}
