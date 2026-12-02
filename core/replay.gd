@@ -13,7 +13,7 @@ const DIRECTIONS := {
 
 var level_path: String
 var seed_value: int
-## Number of Session.tick() calls, including calls with no new input or before start.
+## Number of recorded Session.tick() calls, including ticks with no new input.
 var duration_ticks: int = 0
 ## Each {tick, direction} is delivered BEFORE that zero-based tick.
 ## Array order is arrival order, including repeated/rejected commands at the same tick.

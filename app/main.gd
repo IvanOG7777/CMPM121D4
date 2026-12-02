@@ -4,6 +4,7 @@ extends Node3D
 
 const GRID := Vector2i(12, 12)  # your call: bigger grids make the dragon feel finer
 const TICK_SECONDS := 0.1
+const REPLAY_PATH := "user://last.replay"
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
 const DIRECTIONS := {
 	"ui_up": Vector2i.UP,
@@ -15,6 +16,8 @@ const DIRECTIONS := {
 var session: Session
 var recording: Replay
 var completed_recording: Replay  # keep the last finished run across restart/level changes
+var playback: Replay
+var replay_message := ""
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 
@@ -47,17 +50,21 @@ func _ready() -> void:
 	_start_level()
 
 
-func _start_level() -> void:
+func _start_level(replay: Replay = null) -> void:
 	if stage != null:
 		remove_child(stage)
 		stage.queue_free()
 
 	var level: Level = null
 
-	if not level_paths.is_empty():
+	if replay == null and not level_paths.is_empty():
 		level = Level.load_level(level_paths[level_index])
 
-	if level == null:
+	if replay != null:
+		session = replay.session
+		level_name = replay.level_path.get_file().get_basename()
+		level_index = level_paths.find(replay.level_path)
+	elif level == null:
 		session = Session.new(GRID, 121)
 		level_name = "Default Level"
 	else:
@@ -66,6 +73,8 @@ func _start_level() -> void:
 
 	# Only file-backed levels have a stable identity for playback.
 	recording = null
+	playback = replay
+	replay_message = ""
 	if level != null:
 		recording = Replay.new(level_paths[level_index], session.seed_value)
 
@@ -90,10 +99,49 @@ func _next_level() -> void:
 	_start_level()
 
 
+## Save only finished normal runs; playback must never overwrite the saved recording.
+func _save_replay() -> void:
+	var file := FileAccess.open(REPLAY_PATH, FileAccess.WRITE)
+	if file == null:
+		replay_message = "Could not save replay."
+		return
+	file.store_string(completed_recording.serialize())
+	file.flush()
+	if file.get_error() != OK:
+		replay_message = "Could not save replay."
+
+
+## Use the latest completed run, or load it from user data after restarting the app.
+func _play_replay() -> String:
+	var replay = completed_recording
+	if replay == null:
+		var file := FileAccess.open(REPLAY_PATH, FileAccess.READ)
+		if file == null:
+			return "No saved replay available. Finish a run first."
+		var result = Replay.parse(file.get_as_text())
+		if result.replay == null:
+			return "Cannot load replay: " + result.error
+		replay = result.replay
+	var error: String = replay.start_playback()
+	if not error.is_empty():
+		return error
+	completed_recording = replay
+	_start_level(replay)
+	return ""
+
+
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if event.pressed and not event.echo:
+			if event.keycode == KEY_P:
+				replay_message = _play_replay()
+				_update_hud()
+				return
+			if playback != null:
+				if event.keycode == KEY_ESCAPE:
+					_start_level()
+				return
 			if event.keycode == KEY_R:
 				_start_level()
 				return
@@ -102,6 +150,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_next_level()
 				return
 
+	if playback != null:
+		return
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
 			if recording != null:
@@ -118,14 +168,18 @@ func _process(delta: float) -> void:
 	while _clock >= TICK_SECONDS:
 		_clock -= TICK_SECONDS
 
-		session.tick()
+		if playback != null:
+			playback.playback_tick()
+		else:
+			session.tick()
 
-		# Count every simulation tick, even before start or without new input.
-		if recording != null:
+		# Start recording after player input, count every tick even without new input.
+		if recording != null and session.started:
 			recording.duration_ticks += 1
 			if session.game_over:
 				completed_recording = recording
 				recording = null
+				_save_replay()
 
 		_draw_dragon()
 		_draw_food()
@@ -194,6 +248,12 @@ func _update_hud() -> void:
 	level_label.text = "Level: " + level_name
 	score_label.text = "Score: %d" % session.score
 
+	if playback != null:
+		var state := (
+			"REPLAY FINISHED" if playback.tick_index >= playback.duration_ticks else "REPLAY"
+		)
+		status_label.text = state + " | P: replay again | Esc: return to play"
+		return
 	if session.won:
 		status_label.text = "You win! Press R to restart or N for next level."
 	elif session.game_over:
@@ -202,6 +262,9 @@ func _update_hud() -> void:
 		status_label.text = "Press an arrow key to start. N: next level."
 	else:
 		status_label.text = "Arrow keys: move | R: restart | N: next level"
+	status_label.text += "\nP: replay last run (auto-saved)"
+	if not replay_message.is_empty():
+		status_label.text += "\n" + replay_message
 
 
 func _center(cell: Vector2i) -> Vector3:
