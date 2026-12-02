@@ -13,6 +13,8 @@ const DIRECTIONS := {
 }
 
 var session: Session
+var recording: Replay
+var completed_recording: Replay  # keep the last finished run across restart/level changes
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 
@@ -62,6 +64,11 @@ func _start_level() -> void:
 		session = Session.new(level.board.size, 121, level.board)
 		level_name = level.name
 
+	# Only file-backed levels have a stable identity for playback.
+	recording = null
+	if level != null:
+		recording = Replay.new(level_paths[level_index], session.seed_value)
+
 	stage = Stage.new(session.board.tiles, meshes)
 	add_child(stage)
 
@@ -97,6 +104,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
+			if recording != null:
+				var direction = Replay.DIRECTIONS.find_key(DIRECTIONS[action])
+				recording.commands.append(
+					{"tick": recording.duration_ticks, "direction": direction}
+				)
 			session.turn(DIRECTIONS[action])
 
 
@@ -107,6 +119,13 @@ func _process(delta: float) -> void:
 		_clock -= TICK_SECONDS
 
 		session.tick()
+
+		# Count every simulation tick, even before start or without new input.
+		if recording != null:
+			recording.duration_ticks += 1
+			if session.game_over:
+				completed_recording = recording
+				recording = null
 
 		_draw_dragon()
 		_draw_food()
