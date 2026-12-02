@@ -1,8 +1,7 @@
 ## Target
 
-This game is  a 3D snake game where the player moves a dragon around an enclosed stone map collecting glowing apples. Each apple increases
-the dragons length and score by 1. The game uses a smaller 12x12 map with differnt obstacles and layouts, requiring that players avoid walls
-and their own body.
+This is a 3D snake game about a mechanical serpent collecting glowing energy cubes in an industrial arena. Each energy cube adds one body segment and one point.
+The three 12x12 maps use metal-panel floors and block walls. The intended feel is simple and fast: keep moving while avoiding walls and your own body.
 
 ## Menu choices
 
@@ -20,7 +19,11 @@ already here from the starter; keep them accurate as you change things.
 
 | Word | Meaning | In code |
 | --- | --- | --- |
-| cell | one square of the grid | `Vector2i` |
+| cell | one unit square of the grid; each map is 12x12 cells | `Vector2i` |
+| serpent | the player-controlled metal creature, made of head, straight, turn, and tail pieces | `Dragon` in `core/dragon.gd`, `Kit.Piece` |
+| energy cube | food that adds one segment and one point when collected; its existing model is unchanged | `Session.food`, `build_food()` in `tools/build_art.py` |
+| floor tile | a walkable metal floor tile | `Board.TILES["floor"]`, `build_floor()` |
+| wall block | an industrial obstacle that ends the run on contact | `Board.TILES["wall"]`, `build_wall()` |
 | session | one run at the game, from the first tick until it ends; owns the board and the dragon | `Session` in `core/session.gd` |
 | tick | one step of the rules; the dragon moves one cell | `Session.tick()`, `Dragon.tick()` |
 | tile kind | what a cell is made of, such as `floor` or `wall` | `Board.TILES`, `TILES` in `tools/build_art.py` |
@@ -107,6 +110,11 @@ versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on o
 
 | Claim | Source (link) | How we checked it |
 | --- | --- | --- |
+| The armor's Principled BSDF base color survives glTF export and appears in Godot. | [Blender 5.2 glTF exporter: Base Color](https://docs.blender.org/manual/en/5.2/addons/import_export/scene_gltf2.html#base-color), [official 5.2 manual source](https://github.com/KhronosGroup/glTF-Blender-IO/blob/blender-v5.2-release/docs/blender_docs/scene_gltf2.rst#base-color) | Inspected the imported Armor material in Godot. Its Albedo showed approximately RGB (0.70, 0.72, 0.73), confirming that the gray base color survived export. Ran deno task kit and confirmed the armor bands were visible against the body. |
 | A seeded random number generator produces a reproducible sequence of random numbers. | On Godot webpage under 4.7 RandomNumberGenerator | Reviewed the seed property and its use in Session.spawn_food(). |
 
 | Multiple dragon segments can reuse the same mesh resources. |  app/main.gd | We could see that the dragon grows while using the existing body-piece models. |
+
+### Kit verification
+
+Ran deno task kit and checked the head, body, turn, and tail connections. Ran deno task dev and checked movement through corners. No visible gaps or incorrect orientations were found.

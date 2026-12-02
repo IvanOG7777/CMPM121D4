@@ -91,11 +91,11 @@ def make_materials():
     PALETTE.update({
         "#": pbr_material("Steel", "#6C7D8C", metallic=0.8, roughness=0.45),
         "*": pbr_material("Armor", "#b5b8bc", metallic=0.75, roughness=0.3),
-        "e": pbr_material("Eye", "#ff1a1a", emission="#ff4a08", strength=3.0),
-        "o": pbr_material("Ember", "#ff6a1a", emission="#ff4a08", strength=3.0),
-        "s": pbr_material("Floor Panel", "#604728", metallic=0.5, roughness=0.7),
-        "t": pbr_material("Panel Seam", "#35392F", metallic=0.5, roughness=0.7),
-        "w": pbr_material("Wall Block", "#46515e", metallic=0.65, roughness=0.6),
+        "e": pbr_material("Eye", "#ff0000", emission="#ff0000", strength=3.0),
+        "o": pbr_material("Ember", "#A12B2B", emission="#c51a1a", strength=3.0),
+        "s": pbr_material("Floor Panel", "#A68761", metallic=0.5, roughness=0.7),
+        "t": pbr_material("Panel Seam", "#6E7563", metallic=0.5, roughness=0.7),
+        "w": pbr_material("Wall Block", "#293C53", metallic=0.65, roughness=0.6),
     })
 
 
