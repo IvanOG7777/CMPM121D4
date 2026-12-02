@@ -1,8 +1,16 @@
-# D4 dev starter (proof of concept)
+# D4 Mechanical Serpent
 
-A voxel dragon on a grid, snake rules: Godot and Blender, driven from text, with the same task
-habits as D3. The dragon moves and turns; food, growth, and collisions are yours to add,
-in `core/session.gd`.
+PLAYABLE LINK
+
+A mechanical serpent on a grid, snake rules: Godot and Blender, driven from text. The serpent moves and turns, collisions into walls and self cause a game over. Pickups increment score and add 1 tile in length.
+
+##### Controls
+
+- Arrow keys - start / move
+- R - restart
+- N - next level
+- P - play latest completed run
+- Esc - leave playback
 
 | You want to | Run | What happens |
 | --- | --- | --- |
@@ -15,8 +23,10 @@ in `core/session.gd`.
 | Open the editor | `deno task edit` | The graphical editor is still there when you want it |
 | Look at the kit in Blender | `deno task blender` | Opens `art/dragon_kit.blend` in the Blender app, if installed (optional) |
 | Check before commit | `deno task ci` | Boundary check, format check, lint, import, tests, web export into `dist/` |
+| Run  tests | `deno task test` | Runs the headless tests |
 | Check that `core/` stays engine-free | `deno task boundary` | Fails if a `core/` script extends a node or uses input, the scene tree, or the screen |
-| See the web build | `deno task preview` | Serves `dist/` locally |
+| Build for the web | `deno task build` | Imports the project and exports the web build into `dist/` |
+| See the web build | `deno task preview` | Serves `dist/` locally; run `deno task build` first |
 
 Once, before your first push: in your repository's **Settings > Pages**, set **Source** to
 **GitHub Actions** (a repository made from a template does not inherit this). Then every
@@ -96,6 +106,11 @@ The voxel art and plain rules are a starting point. The course staff keep a full
 realized version with every optional requirement implemented, glowing PBR art from
 the same `build_art.py` structure, and effects driven by game events:
 https://github.com/rndmcnlly/ember-dragon. Read it for ideas; AGENTS.md says more.
+
+## Development details
+
+- [Adding a tile kind](DESIGN.md#adding-a-tile-kind)
+- [How replays work](DESIGN.md#replays)
 
 ## Why `scripts/godot.ts` is strict
 
