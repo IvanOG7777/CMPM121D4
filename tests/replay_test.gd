@@ -114,7 +114,7 @@ func test_playback_matches_session() -> void:
 
 # Wait for the first input and stop exactly at the recording's end.
 func test_playback_timing() -> void:
-	var replay = Replay.new("res://levels/levels1.txt", 121)
+	var replay = Replay.new("res://levels/level1.txt", 121)
 	replay.duration_ticks = 3
 	replay.commands.append({"tick": 2, "direction": "right"})
 	assert_eq(replay.start_playback(), "")
@@ -127,14 +127,14 @@ func test_playback_timing() -> void:
 	assert_eq(replay.session.dragon.body[0], Vector2i(7, 6))
 	assert_true(not replay.playback_tick())
 	assert_eq(replay.session.dragon.body[0], Vector2i(7, 6))
-	var empty = Replay.new("res://levels/levels1.txt", 121)
+	var empty = Replay.new("res://levels/level1.txt", 121)
 	assert_eq(empty.start_playback(), "")
 	assert_true(not empty.playback_tick())
 
 
 # Quick inputs must keep their order and follow Dragon's existing queue limit.
 func test_queued_turns() -> void:
-	var replay = Replay.new("res://levels/levels1.txt", 121)
+	var replay = Replay.new("res://levels/level1.txt", 121)
 	replay.duration_ticks = 3
 	# The third input must reach Dragon too, where the full queue rejects it.
 	for direction in ["up", "left", "down"]:
@@ -148,7 +148,7 @@ func test_queued_turns() -> void:
 
 # Restore the saved seed; a missing level must report an error and clear playback.
 func test_missing_level() -> void:
-	var replay = Replay.new("res://levels/levels1.txt", 456)
+	var replay = Replay.new("res://levels/level1.txt", 456)
 	assert_true(not replay.playback_tick())
 	assert_eq(replay.start_playback(), "")
 	assert_eq(replay.session.seed_value, 456)

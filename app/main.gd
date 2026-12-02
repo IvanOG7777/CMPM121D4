@@ -4,6 +4,7 @@ extends Node3D
 
 const GRID := Vector2i(12, 12)  # your call: bigger grids make the dragon feel finer
 const TICK_SECONDS := 0.1
+const FOOD_COLOR := Color("c51a1a")
 const REPLAY_PATH := "user://last.replay"
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
 const DIRECTIONS := {
@@ -35,6 +36,7 @@ var status_label := Label.new()
 var level_label := Label.new()
 
 var _clock := 0.0
+var _food_flash := 0.0
 
 
 func _ready() -> void:
@@ -51,6 +53,8 @@ func _ready() -> void:
 
 
 func _start_level(replay: Replay = null) -> void:
+	if session != null and session.ate.is_connected(_on_ate):
+		session.ate.disconnect(_on_ate)
 	if stage != null:
 		remove_child(stage)
 		stage.queue_free()
@@ -71,6 +75,9 @@ func _start_level(replay: Replay = null) -> void:
 		session = Session.new(level.board.size, 121, level.board)
 		level_name = level.name
 
+	session.ate.connect(_on_ate)
+	_food_flash = 0.0
+
 	# Only file-backed levels have a stable identity for playback.
 	recording = null
 	playback = replay
@@ -89,6 +96,12 @@ func _start_level(replay: Replay = null) -> void:
 	_draw_dragon()
 	_draw_food()
 	_update_hud()
+
+
+## Flash background on food consumption
+func _on_ate() -> void:
+	_food_flash = 0.25
+	stage.background_material.albedo_color = Stage.EARTH.lerp(FOOD_COLOR, 0.2)
 
 
 func _next_level() -> void:
@@ -162,7 +175,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			session.turn(DIRECTIONS[action])
 
 
+## Fades back flash
 func _process(delta: float) -> void:
+	if _food_flash > 0.0:
+		_food_flash = maxf(0.0, _food_flash - delta)
+		stage.background_material.albedo_color = Stage.EARTH.lerp(
+			FOOD_COLOR, 0.2 * _food_flash / 0.25
+		)
 	_clock += delta
 
 	while _clock >= TICK_SECONDS:

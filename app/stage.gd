@@ -1,5 +1,5 @@
-## The world around the dragon: sky, sun, and the board's tiles. Built once and never
-## changed during play, so each kind of tile is one MultiMesh (Flyweight made visible:
+## The world around the serpent: sky, sun, and the board's tiles. Tiles are built once,
+## so each kind of tile is one MultiMesh (Flyweight made visible:
 ## one mesh uploaded once, drawn at a thousand transforms in one call).
 class_name Stage
 extends Node3D
@@ -9,9 +9,10 @@ const HORIZON := Color("e0936a")  # dusk; the fog uses it too, so the floor melt
 const EARTH := Color("3a2f2a")  # warm dark ground beyond the board
 
 var rng := RandomNumberGenerator.new()  # seeded, so the stage looks the same every load
+var background_material := StandardMaterial3D.new()  # outside-board ground, separate from tiles
 
 
-## art/dragon_kit.glb holds one object per piece: the dragon's head, straight, turn,
+## art/dragon_kit.glb holds one object per piece: the serpent's head, straight, turn,
 ## and tail, plus one per tile kind in Board.TILES. Returns piece name -> Mesh. Only
 ## the meshes matter: where build_art.py placed each object (spread out, so the .glb
 ## previews well in a model viewer) is ignored.
@@ -105,12 +106,11 @@ func _sun() -> DirectionalLight3D:
 
 ## Ground beyond the board, just under the tiles, so the board is not floating in the sky.
 func _skirt() -> MeshInstance3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = EARTH
-	material.roughness = 1.0
+	background_material.albedo_color = EARTH
+	background_material.roughness = 1.0
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(400, 400)
-	plane.material = material
+	plane.material = background_material
 	var skirt := MeshInstance3D.new()
 	skirt.mesh = plane
 	skirt.position.y = -0.3
