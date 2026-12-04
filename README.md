@@ -1,6 +1,6 @@
 # D4 Mechanical Serpent
 
-PLAYABLE LINK
+[Play Mechanical Serpent](https://ivanog7777.github.io/CMPM121D4/)
 
 A mechanical serpent on a grid, snake rules: Godot and Blender, driven from text. The serpent moves and turns, collisions into walls and self cause a game over. Pickups increment score and add 1 tile in length.
 
