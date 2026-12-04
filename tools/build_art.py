@@ -166,11 +166,23 @@ def build_food(bm):
         .oo.
         ....
         """, """
+        .oo.
+        oooo
+        oooo
+        .oo.
+        """, """
+        .oo.
+        oooo
+        oooo
+        .oo.
+        """, """
         ....
         .oo.
         .oo.
         ....
         """])
+    for vertex in bm.verts:
+        vertex.co *= 0.7
 
 def build_floor(bm):
     voxels(bm, ["""
